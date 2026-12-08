@@ -84,7 +84,7 @@ Building blocks:
 
 ## Dataset
 
-The METU-CCTGS dataset (Colorectal Cancer Tumor Grade Segmentation), introduced by Arslan et al. [5], comprises 103 WSIs scanned at 40x magnification (0.25 µm per pixel) and annotated with five tissue categories. The version used here is downsampled by a factor of 60 in width and height (about 15 µm per pixel). Images are PNG files of roughly 800 to 1800 pixels per side. The data is **not included in this repository**; obtain it as described in the dataset publication ([doi:10.1016/j.heliyon.2025.e42467](https://doi.org/10.1016/j.heliyon.2025.e42467)) [add the direct download link here] and arrange it as shown in [How to run](#how-to-run).
+The METU-CCTGS dataset (Colorectal Cancer Tumor Grade Segmentation), introduced by Arslan et al. 5], comprises 103 WSIs scanned at 40x magnification (0.25 µm per pixel) and annotated with five tissue categories. The version used here is downsampled by a factor of 60 in width and height (about 15 µm per pixel). Images are PNG files of roughly 800 to 1800 pixels per side. The data is **not included in this repository**; obtain it as described in the dataset publication (doi:10.1016/j.heliyon.2025.e42467](https://doi.org/10.1016/j.heliyon.2025.e42467)) add the direct download link here] and arrange it as shown in How to run](#how-to-run).
 
 | Split | Slides | Annotations |
 |---|---|---|
@@ -108,7 +108,7 @@ The METU-CCTGS dataset (Colorectal Cancer Tumor Grade Segmentation), introduced 
 
 | Setting | Value |
 |---|---|
-| Hardware | Single NVIDIA GPU [add model] |
+| Hardware | Single NVIDIA GPU add model] |
 | Framework | PyTorch 2.1.2 with automatic mixed precision (float16), transformers 4.39.3 |
 | Optimiser | AdamW; learning rate 3e-4 for the decoder and 0.3x for LoRA and neck parameters |
 | Weight decay | 0 for LoRA parameters, 0.01 for all others |
@@ -135,8 +135,8 @@ The METU-CCTGS dataset (Colorectal Cancer Tumor Grade Segmentation), introduced 
 
 For each ensemble member, the left panel shows training and validation loss, the middle panel validation Dice4 and Dice5, and the right panel validation Dice for each class:
 
-![Training curves, patch 512](assets/training_curves_patch512.png)
-![Training curves, patch 768](assets/training_curves_patch768.png)
+!Training curves, patch 512](assets/training_curves_patch512.png)
+!Training curves, patch 768](assets/training_curves_patch768.png)
 
 The validation loss is cross-entropy plus soft Dice computed on whole slides from the blended window probabilities, without label smoothing. It is dominated by Others pixels and is not on the same scale as the patch-based training loss, so compare trends, not values. Validation uses the averaged (EMA) weights, while the training loss is computed on the raw weights during training.
 
@@ -166,13 +166,13 @@ Single models and the ensemble:
 
 Row-normalised confusion matrix of the ensemble on the validation split (each row sums to 100%):
 
-![Confusion matrix](assets/confusion_matrix.png)
+!Confusion matrix](assets/confusion_matrix.png)
 
 The checkpoint was selected on the validation split, so the validation figures are slightly optimistic. The validation split has only 16 slides, so differences below about 2 Dice4 points should not be interpreted as improvements. Flip test-time augmentation adds about 2 Dice4 points to the scores logged during training (patch 512: 58.6 to 60.6, patch 768: 60.4 to 62.3).
 
 ### Experiments
 
-Dice4 on the validation split with flip test-time augmentation at the best checkpoint, from single runs during development. Details and reasoning are in [`DESIGN_NOTES.md`](DESIGN_NOTES.md).
+Dice4 on the validation split with flip test-time augmentation at the best checkpoint, from single runs during development. Details and reasoning are in `DESIGN_NOTES.md`](DESIGN_NOTES.md).
 
 | Configuration | Dice4 |
 |---|---|
@@ -192,19 +192,17 @@ Removing the class weights from the loss and using a larger context gave the lar
 
 Validation slide `25863-20`, showing the input, the expert annotation and the ensemble prediction:
 
-![Example prediction](assets/prediction_panel.png)
+!Example prediction](assets/prediction_panel.png)
 
-The ensemble reproduces the Normal Mucosa region at the top right and the Grade-1 region at the lower left. It adds a few small Grade-2 patches inside the Grade-1 region and one small false Normal Mucosa spot below the tumor. [Edit this paragraph if you use a different slide.]
+The ensemble reproduces the Normal Mucosa region at the top right and the Grade-1 region at the lower left. It adds a few small Grade-2 patches inside the Grade-1 region and one small false Normal Mucosa spot below the tumor. Edit this paragraph if you use a different slide.]
 
-In several other validation slides the model labels a whole continuous tumor mass, or an extra strip of mucosa, that the expert annotation leaves as Others. These cases are consistent with partially annotated slides (see [Limitations](#limitations)).
+In several other validation slides the model labels a whole continuous tumor mass, or an extra strip of mucosa, that the expert annotation leaves as Others. These cases are consistent with partially annotated slides (see Limitations](#limitations)).
 
 ### Grad-CAM
 
 Grad-CAM heat maps for the same validation slide, from the 512-pixel model. Left to right: input, expert annotation, prediction, and one heat map for each class (Others, Grade-1, Grade-2, Grade-3, Normal Mucosa).
 
-![Grad-CAM panel](assets/gradcam_panel.png)
-
-[Describe what the heat maps show for this slide after viewing the panel.]
+!Grad-CAM panel](assets/gradcam_panel.png)
 
 How the heat maps are computed:
 
@@ -219,14 +217,14 @@ How to read them:
 - They show where the model found evidence for a class inside regions it assigned to that class. They are not a causal explanation and have not been checked by a pathologist.
 - Because of the per-slide normalisation, colors can be compared within a slide but not across slides.
 
-In `ensemble` mode, panels for the slides listed in `GRADCAM_SLIDES` (default `['25863-20']`, validation split) are written at the end of the run, one folder per ensemble member:
+In `ensemble` mode, panels for the slides listed in `GRADCAM_SLIDES` (default `'25863-20']`, validation split) are written at the end of the run, one folder per ensemble member:
 
 ```
 runs/ensemble/gradcam_ens_a/25863-20_gradcam.png     (512-pixel model)
 runs/ensemble/gradcam_ens_c/25863-20_gradcam.png     (768-pixel model)
 ```
 
-Set `GRADCAM_SLIDES = []` to turn this off. To run Grad-CAM on its own for one checkpoint, set the following at the top of `main.py` and run `python main.py`. The patch and size must match the checkpoint:
+Set `GRADCAM_SLIDES = ]` to turn this off. To run Grad-CAM on its own for one checkpoint, set the following at the top of `main.py` and run `python main.py`. The patch and size must match the checkpoint:
 
 ```
 MODE = 'gradcam'
@@ -234,7 +232,7 @@ OUT = 'runs/ens_a'
 PATCH = 512
 SIZE = 512
 SPLIT = 'validation'
-ONLY = ['25863-20']
+ONLY = '25863-20']
 ```
 
 The panel is written to `runs/ens_a/gradcam/25863-20_gradcam.png`. Leave `CKPT` empty to use `runs/ens_a/best.pt`. Use `LIMIT` instead of `ONLY` to process the first slides of the split.
@@ -246,7 +244,7 @@ The panel is written to `runs/ens_a/gradcam/25863-20_gradcam.png`. Leave `CKPT` 
 - **No test annotations:** the test split has no ground truth, so there is no held-out estimate. Predictions for the test slides are produced but cannot be scored here.
 - **Incomplete annotations:** annotations are regional and appear incomplete in several slides. Tissue that looks like tumor or normal mucosa is sometimes labeled Others, so part of the error against the ground truth may reflect missing annotation and not model error. The tissue-versus-Others scores are therefore a lower bound on tissue detection, and the grade-only Dice is the cleaner measure of grading. A review by a pathologist would be needed to quantify this.
 - **Grade-1 versus Grade-2:** these remain the hardest classes to separate at this resolution (about 15 µm per pixel).
-- **No baseline under identical conditions:** the dataset publication [5] reports baseline results, but they were not reproduced here and no comparison is made. A U-Net was also not trained with the same split and augmentation, so this work does not show that it outperforms any baseline.
+- **No baseline under identical conditions:** the dataset publication 5] reports baseline results, but they were not reproduced here and no comparison is made. A U-Net was also not trained with the same split and augmentation, so this work does not show that it outperforms any baseline.
 - **One dataset:** no evaluation on other colorectal datasets, so generalisation is unknown.
 - **Determinism:** mixed-precision training on a GPU is not bit-for-bit deterministic. A second end-to-end run of the final script with the same seed, from scratch, reproduced the reported scores to within 0.01 points.
 - **Not for clinical use:** this is a research prototype.
